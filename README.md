@@ -28,6 +28,14 @@ The `collector` service then runs every 15 minutes on its own (`restart: unless-
 
 The tracker only reports while the vehicle is moving, so a run that inserts nothing is normal.
 
+## Releases
+
+`.github/workflows/publish-image.yml` publishes the collector to `ghcr.io/jmajeremy/planetgps-collector`. Pushing a tag such as `v1.2.0` produces `:1.2.0` and `:1.2`; pushes to `main` produce `:main` and `:sha-<commit>` for testing. Production (dell-server) pins a release tag in the infra-stacks repo, so a new version goes live when that pin is bumped there (Renovate opens the PR).
+
+```sh
+git tag v1.2.0 && git push origin v1.2.0
+```
+
 ## Finding your Device ID
 
 The device ID used by the tracker is not the same as the one shown in your account. To find it, login to your account and go to [/Playback.aspx](https://web.planetgps.com/Playback.aspx), and copy the `deviceid` given in the querystring.

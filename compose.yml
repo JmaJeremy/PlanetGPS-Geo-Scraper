@@ -23,6 +23,7 @@ services:
   collector:
     build: .
     image: planetgps-collector:local
+    pull_policy: build   # local-only image: never try a registry pull, (re)build on every deploy
     restart: unless-stopped
     entrypoint: ["sh", "-c", "while true; do python -u collect.py; sleep 900; done"]
     env_file: .env
