@@ -2,7 +2,7 @@
 
 Collects a vehicle's location history from [PlanetGPS](https://web.planetgps.com) into Postgres, for Grafana dashboards of distances, trips, routes and stops.
 
-A cron job runs a small collector in Docker. Each run logs in to PlanetGPS, fetches every point since the newest one already stored, and inserts them. Overlapping or repeated runs are harmless.
+A small collector runs in Docker alongside Postgres and repeats every 15 minutes. Each run logs in to PlanetGPS, fetches every point since the newest one already stored, and inserts them. Overlapping or repeated runs are harmless.
 
 ## Setup
 
@@ -11,7 +11,8 @@ Requires Docker with the compose plugin.
 ```sh
 cp .env.example .env    # then fill it in, see below
 docker compose up -d db
-docker compose run --rm --build collector --start 2026-06-01   # first run: backfill from this date (UTC)
+docker compose run --rm --build --entrypoint "python -u collect.py" collector --start 2026-06-01   # first run: backfill from this date (UTC)
+docker compose up -d                                           # then start the collector loop
 ```
 
 | Variable | |
@@ -23,11 +24,7 @@ docker compose run --rm --build collector --start 2026-06-01   # first run: back
 | `PG_PORT` | Host port Postgres is published on (default `5432`) |
 | `PLANETGPS_SHOW_LBS` | Set to `1` to also store cell/WiFi position fixes, not just GPS |
 
-Then schedule the collector, for example every 15 minutes:
-
-```cron
-*/15 * * * * cd /path/to/planetgps && docker compose run --rm collector >> collect.log 2>&1
-```
+The `collector` service then runs every 15 minutes on its own (`restart: unless-stopped`); its output is in `docker compose logs collector`. To change the interval, edit the `sleep 900` in `compose.yml`.
 
 The tracker only reports while the vehicle is moving, so a run that inserts nothing is normal.
 

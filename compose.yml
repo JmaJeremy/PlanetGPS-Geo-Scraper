@@ -17,10 +17,14 @@ services:
       interval: 5s
       retries: 10
 
-  # Not a daemon: cron runs `docker compose run --rm collector`
+  # Runs collect.py once, sleeps 15 minutes, repeats (replaces the old cron job).
+  # One-off runs with arguments (e.g. a backfill) override the loop:
+  #   docker compose run --rm --entrypoint "python -u collect.py" collector --start 2026-06-01
   collector:
     build: .
-    profiles: [collector]
+    image: planetgps-collector:local
+    restart: unless-stopped
+    entrypoint: ["sh", "-c", "while true; do python -u collect.py; sleep 900; done"]
     env_file: .env
     environment:
       DATABASE_URL: postgresql://planetgps:${POSTGRES_PASSWORD}@db:5432/planetgps
