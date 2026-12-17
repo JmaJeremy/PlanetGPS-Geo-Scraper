@@ -19,7 +19,7 @@ jobs:
       - id: img
         run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/planetgps-collector" >> "$GITHUB_OUTPUT"   # GHCR needs lowercase
       - id: meta
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v6
         with:
           images: ${{ steps.img.outputs.name }}
           tags: |
