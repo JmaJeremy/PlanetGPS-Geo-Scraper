@@ -3,6 +3,7 @@
 #   push to main       -> :main and :sha-<short>   (for testing; not used in production)
 name: publish image
 on:
+  pull_request:          # build only (no push), so Renovate PRs get a pass/fail check
   push:
     branches: [main]
     tags: ["v*"]
@@ -27,7 +28,8 @@ jobs:
             type=ref,event=branch
             type=sha
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -36,7 +38,7 @@ jobs:
         with:
           context: .
           platforms: linux/amd64        # dell-server; add linux/arm64 if it ever runs elsewhere
-          push: true
+          push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
